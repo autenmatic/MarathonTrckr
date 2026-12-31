@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Half Marathon & Strength 2027</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            bg: '#0b0f14',
+            card: '#131922',
+            borderline: '#232d3b',
+            run: '#10b981',
+            strength: '#6366f1',
+            token: '#f59e0b',
+            warn: '#ef4444'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background-color: #0b0f14;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+      overscroll-behavior-y: none;
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #0b0f14; }
+    ::-webkit-scrollbar-thumb { background: #232d3b; border-radius: 9999px; }
+
+    /* Thumb-friendly range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: #232d3b;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 3px solid #0b0f14;
+      cursor: pointer;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+    }
+    input[type="range"].strength-slider::-webkit-slider-thumb {
+      background: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+    }
+
+    .safe-pb { padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px)); }
+    .safe-nav { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+    @keyframes popIn {
+      0% { transform: translateY(14px) scale(0.97); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-[#0b0f14]/90 backdrop-blur-md border-b border-[#232d3b] px-4 py-3">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="h-2.5 w-2.5 rounded-full bg-[#10b981] shadow-[0_0_10px_#10b981] shrink-0"></span>
+        <div class="truncate">
+          <h1 class="text-sm font-extrabold tracking-tight text-white truncate">Half Marathon & Strength 2027</h1>
+          <p class="text-[11px] text-slate-400 font-medium" id="header-phase-label">Q1: Bulletproof & Base</p>
+        </div>
+      </div>
+      <button onclick="switchTab('home'); scrollToRewards();" class="shrink-0 flex items-center gap-1.5 bg-[#f59e0b]/15 hover:bg-[#f59e0b]/25 border border-[#f59e0b]/40 px-3 py-1.5 rounded-full transition active:scale-95">
+        <svg class="w-4 h-4 text-[#f59e0b]" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+        </svg>
+        <span class="text-sm font-bold text-[#f59e0b]" id="header-tokens">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-lg mx-auto px-4 pt-4 safe-pb">
+
+    <!-- ==================== TAB 1: HOME (DASHBOARD + REWARDS) ==================== -->
+    <section id="tab-home" class="space-y-4">
+      <!-- Hero Countdown Card -->
+      <div class="relative overflow-hidden rounded-2xl bg-[#131922] border border-[#232d3b] p-5 shadow-lg">
+        <div class="absolute -right-10 -top-10 w-36 h-36 bg-[#10b981]/10 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="flex items-start justify-between gap-3 relative">
+          <div>
+            <span id="hero-phase-badge" class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#6366f1]/15 text-indigo-300 border border-[#6366f1]/30">
+              Q1: Bulletproof & Base
+            </span>
+            <div class="flex items-baseline gap-2 mt-3">
+              <span id="countdown-days" class="text-5xl font-extrabold tracking-tight text-white">--</span>
+              <span class="text-sm font-semibold text-slate-400">days left</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">Target: <span class="text-slate-200 font-semibold">Jan 31, 2028</span> • 13.1 mi continuous</p>
+          </div>
+          <div class="h-12 w-12 rounded-2xl bg-[#10b981]/15 border border-[#10b981]/30 flex items-center justify-center text-[#10b981] shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/>
+            </svg>
+          </div>
+        </div>
+        <button onclick="switchTab('workout')" class="mt-4 w-full py-3 rounded-xl bg-[#10b981] hover:bg-emerald-400 text-[#0b0f14] font-extrabold text-sm transition active:scale-[0.98] flex items-center justify-center gap-2">
+          <span>Open Today's Workout</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <!-- 2x2 Quick Stats Grid -->
+      <div class="grid grid-cols-2 gap-3">
+        <!-- Token Balance -->
+        <div class="rounded-2xl bg-[#131922] border border-[#232d3b] p-4">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Token Balance</p>
+          <p id="stat-tokens" class="text-2xl font-extrabold text-[#f59e0b] mt-1">0</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Lifetime: <span id="stat-lifetime" class="text-slate-200 font-semibold">0</span></p>
+        </div>
+        <!-- Current Streak -->
+        <div class="rounded-2xl bg-[#131922] border border-[#232d3b] p-4">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Current Streak</p>
+          <p class="text-2xl font-extrabold text-white mt-1"><span id="stat-streak">0</span> <span class="text-sm font-semibold text-slate-400">days</span></p>
+          <p class="text-[11px] text-[#10b981] mt-0.5 font-medium" id="stat-completed-total">0 workouts logged</p>
+        </div>
+        <!-- Weekly Mileage -->
+        <div class="rounded-2xl bg-[#131922] border border-[#232d3b] p-4">
+          <div class="flex items-center justify-between">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Weekly Miles</p>
+            <span id="stat-jump-badge" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#ef4444]/20 text-[#ef4444] border border-[#ef4444]/40">>10%!</span>
+          </div>
+          <p id="stat-weekly-miles" class="text-2xl font-extrabold text-[#10b981] mt-1">0.0 mi</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Last wk: <span id="stat-prev-miles" class="text-slate-200 font-semibold">0.0 mi</span></p>
+        </div>
+        <!-- Latest Weight & Rough BMI -->
+        <div class="rounded-2xl bg-[#131922] border border-[#232d3b] p-4">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Weight & BMI</p>
+          <p id="stat-weight" class="text-2xl font-extrabold text-white mt-1">-- lbs</p>
+          <p class="text-[11px] text-indigo-300 font-semibold mt-0.5">BMI: <span id="stat-bmi">--</span></p>
+        </div>
+      </div>
+
+      <!-- Weekly Jump Warning Banner (Hidden unless >10%) -->
+      <div id="home-jump-warning" class="hidden rounded-2xl bg-[#ef4444]/15 border border-[#ef4444]/40 p-3.5 text-xs text-red-200 flex items-start gap-2.5">
+        <svg class="w-4 h-4 text-[#ef4444] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+        </svg>
+        <span id="home-jump-text">Your weekly mileage jumped more than 10% over last week. Dial back slightly to protect your knees and shins.</span>
+      </div>
+
+      <!-- Inline SVG Weight Trend Graph -->
+      <div class="rounded-2xl bg-[#131922] border border-[#232d3b] p-4">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h2 class="text-sm font-bold text-white">Weight Trend</h2>
+            <p class="text-[11px] text-slate-400">Recent weigh-ins over time</p>
+          </div>
+          <button onclick="switchTab('progress')" class="text-xs font-semibold text-[#10b981] hover:text-emerald-300">+ Log</button>
+        </div>
+        <div id="home-weight-chart" class="w-full h-40 bg-[#0b0f14] rounded-xl border border-[#232d3b] flex items-center justify-center overflow-hidden p-2">
+          <!-- Inline SVG rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Rewards Section right on Home Tab -->
+      <div id="rewards-section" class="rounded-2xl bg-[#131922] border border-[#f59e0b]/30 p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+              <span class="text-[#f59e0b]">★</span> Rewards Shop
+            </h2>
+            <p class="text-[11px] text-slate-400">Strength +20 • Run +25 • Mobility +10</p>
+          </div>
+          <span class="text-sm font-extrabold text-[#f59e0b] bg-[#f59e0b]/15 border border-[#f59e0b]/30 px-2.5 py-1 rounded-full">
+            <span id="rewards-balance">0</span> pts
+          </span>
+        </div>
+
+        <!-- Next Reward Progress Bar -->
+        <div>
+          <div class="flex justify-between text-[11px] mb-1">
+            <span id="next-reward-name" class="text-slate-300 font-medium">Next reward</span>
+            <span id="next-reward-ratio" class="text-[#f59e0b] font-bold">0 / 100</span>
+          </div>
+          <div class="h-2.5 w-full bg-[#0b0f14] rounded-full overflow-hidden border border-[#232d3b]">
+            <div id="next-reward-bar" class="h-full bg-gradient-to-r from-[#f59e0b] to-amber-300 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Rewards List -->
+        <div id="rewards-list" class="space-y-2.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Custom Reward Creator -->
+        <div class="pt-3 border-t border-[#232d3b]">
+          <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Create Custom Reward</h3>
+          <form id="custom-reward-form" onsubmit="addCustomReward(event)" class="grid grid-cols-3 gap-2">
+            <input id="reward-name-input" type="text" placeholder="Reward name..." required class="col-span-2 bg-[#0b0f14] border border-[#232d3b] rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-[#f59e0b]" />
+            <input id="reward-cost-input" type="number" min="1" placeholder="Pts" required class="col-span-1 bg-[#0b0f14] border border-[#232d3b] rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-[#f59e0b]" />
+            <button type="submit" class="col-span-3 py-2.5 rounded-xl bg-[#f59e0b] hover:bg-amber-400 text-[#0b0f14] font-bold text-xs transition active:scale-[0.98]">
+              + Add Custom Reward
+            </button>
+          </form>
+        </div>
+
+        <!-- Redemption History -->
+        <div id="redemption-history-wrap" class="pt-2 border-t border-[#232d3b]">
+          <h3 class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Redemption History</h3>
+          <div id="redemption-history" class="space-y-1.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: WORKOUT (UNIFIED DAY-BY-DAY) ==================== -->
+    <section id="tab-workout" class="hidden space-y-4">
+      <!-- Top Navigation: Week Switcher + Calendar Toggle -->
+      <div class="rounded-2xl bg-[#131922] border border-[#232d3b] p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <button onclick="changeWeek(-1)" class="h-10 w-10 rounded-xl bg-[#0b0f14] border border-[#232d3b] flex items-center justify-center text-slate-300 hover:text-white active:scale-95 transition" aria-label="Previous Week">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <div class="text-center">
+            <p class="text-sm font-extrabold text-white">Week <span id="wk-number">1</span> <span class="text-slate-500 font-medium">/ 52</span></p>
+            <p class="text-[11px] font-semibold text-indigo-300" id="wk-phase-label">Q1: Bulletproof & Base</p>
+          </div>
+          <button onclick="changeWeek(1)" class="h-10 w-10 rounded-xl bg-[#0b0f14] border border-[#232d3b] flex items-center justify-center text-slate-300 hover:text-white active:scale-95 transition" aria-label="Next Week">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <!-- Weekly Strip (Mon–Sun) -->
+        <div id="weekly-strip" class="grid grid-cols-7 gap-1.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Calendar Toggle Button -->
+        <button onclick="toggleCalendar()" class="w-full py-2 rounded-xl bg-[#0b0f14] border border-[#232d3b] hover:border-slate-600 text-xs font-semibold text-slate-300 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+          <svg class="w-4 h-4 text-[#10b981]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+          <span id="calendar-toggle-text">Show Monthly Calendar</span>
+        </button>
+
+        <!-- Expandable Monthly Calendar Grid -->
+        <div id="monthly-calendar-wrap" class="hidden pt-2 border-t border-[#232d3b]">
+          <div class="flex items-center justify-between mb-2">
+            <button onclick="changeCalendarMonth(-1)" class="p-1.5 rounded-lg bg-[#0b0f14] border border-[#232d3b] text-slate-300">‹</button>
+            <span id="calendar-month-title" class="text-xs font-bold text-white">January 2027</span>
+            <button onclick="changeCalendarMonth(1)" class="p-1.5 rounded-lg bg-[#0b0f14] border border-[#232d3b] text-slate-300">›</button>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-slate-500 mb-1">
+            <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+          </div>
+          <div id="monthly-calendar-grid" class="grid grid-cols-7 gap-1">
+            <!-- Populated dynamically -->
+          </div>
+          <div class="flex items-center justify-center gap-4 mt-2.5 text-[10px] text-slate-400">
+            <span class="flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-[#6366f1]"></span> Strength</span>
+            <span class="flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-[#10b981]"></span> Run</span>
+            <span class="flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-teal-400"></span> Mobility</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Selected Day Header -->
+      <div class="flex items-center justify-between px-1">
+        <div>
+          <p id="selected-date-label" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Mon, Jan 4, 2027</p>
+          <h2 id="selected-day-title" class="text-lg font-extrabold text-white">Strength A — Lower & Pull</h2>
+        </div>
+        <span id="selected-day-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#6366f1]/15 text-indigo-300 border border-[#6366f1]/30">
+          Strength
+        </span>
+      </div>
+
+      <!-- SECTION 1: WORKOUT VIEW (Read-only checklist while training) -->
+      <div id="workout-view-section" class="rounded-2xl bg-[#131922] border border-[#232d3b] p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-[#232d3b] pb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-white">1. Workout View</span>
+            <span class="text-[10px] text-slate-400">(Check off as you go)</span>
+          </div>
+          <span id="workout-view-token-tag" class="text-[11px] font-bold text-[#f59e0b]">+20 pts</span>
+        </div>
+        <div id="workout-view-content" class="space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- SECTION 2: LOG THIS DAY (Scroll down after finishing) -->
+      <div id="log-day-section" class="rounded-2xl bg-[#131922] border border-[#232d3b] p-4 space-y-4">
+        <div class="flex items-center justify-between border-b border-[#232d3b] pb-2.5">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-white">2. Log This Day</span>
+            <p class="text-[10px] text-slate-400 mt-0.5">Record your numbers after you finish</p>
+          </div>
+          <span id="day-completed-pill" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#10b981]/20 text-[#10b981] border border-[#10b981]/40">✓ Completed</span>
+        </div>
+
+        <div id="log-day-form-content" class="space-y-3">
+          <!-- Populated dynamically for Strength / Run / Rest -->
+        </div>
+
+        <button id="complete-day-btn" onclick="completeCurrentDay()" class="w-full py-3.5 rounded-2xl bg-[#10b981] hover:bg-emerald-400 text-[#0b0f14] font-extrabold text-sm shadow-lg transition active:scale-[0.98]">
+          Complete & Claim Tokens
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PROGRESS (METRICS & LONG-TERM PLAN) ==================== -->
+    <section id="tab-progress" class="hidden space-y-4">
+      <!-- Weekly & Monthly Mileage Summary -->
+      <div class="rounded-2xl bg-[#131922] border border-[#232d3b] p-4">
+        <h2 class="text-sm font-bold text-white mb-3">Mileage Summary</h2>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-[#0b0f14] rounded-xl p-3 border border-[#232d3b] text-center">
+            <p class="text-[10px] uppercase tracking-wider text-slate-400">This Week</p>
+            <p id="prog-weekly-miles" class="text-lg font-extrabold text-[#10b981] mt-0.5">0.0</p>
+          </div>
+          <div class="bg-[#0b0f14] rounded-xl p-3 border border-[#232d3b] text-center">
+            <p class="text-[10px] uppercase tracking-wider text-slate-400">This Month</p>
+            <p id="prog-monthly-miles" class="text-lg font-extrabold text-white mt-0.5">0.0</p>
+          </div>
+          <div class="bg-[#0b0f14] rounded-xl p-3 border border-[#232d3b] text-center">
+            <p class="text-[10px] uppercase tracking-wider text-slate-400">Phase Target</p>
+            <p id="prog-phase-target" class="text-sm font-extrabold text-indigo-300 mt-1.5">6–10 mi</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shoe Mileage Tracker -->
+      <div class="rounded-2xl bg-[#131922] border border-[#232d3b] p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h2 class="text-sm font-bold text-white">Shoe Mileage Tracker</h2>
+            <p class="text-[11px] text-slate-400">Replace around 350 miles to protect knees & feet</p>
+          </div>
+          <button onclick="promptResetShoes()" class="shrink-0 text-xs font-semibold text-[#10b981] hover:text-emerald-300 bg-[#10b981]/10 border border-[#10b981]/30 px-2.5 py-1.5 rounded-xl">
+            Reset / New
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="shoe-name-input" type="text" onchange="updateShoeName(this.value)" placeholder="Active shoe name..." class="flex-1 bg-[#0b0f14] border border-[#232d3b] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#10b981]" />
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span id="shoe-miles-label" class="font-bold text-white">0.0 / 350 mi</span>
+            <span id="shoe-status-label" class="text-[#10b981] font-semibold">Healthy Cushion</span>
+          </div>
+          <div class="h-2.5 w-full bg-[#0b0f14] rounded-full overflow-hidden border border-[#232d3b]">
+            <div id="shoe-progress-bar" class="h-full bg-[#10b981] rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weight & Rough BMI Logger -->
+      <div class="rounded-2xl bg-[#131922] border border-[#232d3b] p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-white">Weight & Rough BMI</h2>
+          <div class="flex items-center gap-1.5">
+            <label class="text-[11px] text-slate-400">Height (in):</label>
+            <input id="prog-height" type="number" min="48" max="84" value="64" onchange="updateHeight(this.value)" class="w-14 bg-[#0b0f14] border border-[#232d3b] rounded-lg px-2 py-1 text-xs text-white text-center font-bold focus:outline-none focus:border-[#10b981]" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-[#0b0f14] rounded-xl p-3 border border-[#232d3b]">
+            <p class="text-[10px] uppercase tracking-wider text-slate-400">Latest Weight</p>
+            <p id="prog-weight" class="text-xl font-extrabold text-white mt-0.5">-- lbs</p>
+          </div>
+          <div class="bg-[#0b0f14] rounded-xl p-3 border border-[#232d3b]">
+            <p class="text-[10px] uppercase tracking-wider text-slate-400">Rough BMI</p>
+            <p id="prog-bmi" class="text-xl font-extrabold text-[#10b981] mt-0.5">--</p>
+            <p id="prog-bmi-cat" class="text-[10px] text-slate-400">--</p>
+          </div>
+        </div>
+        <form onsubmit="logWeight(event)" class="grid grid-cols-3 gap-2">
+          <input id="wt-date" type="date" required class="bg-[#0b0f14] border border-[#232d3b] rounded-xl px-2.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#10b981]" />
+          <input id="wt-lbs" type="number" step="0.1" min="50" max="500" placeholder="lbs" required class="bg-[#0b0f14] border border-[#232d3b] rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-[#10b981]" />
+          <button type="submit" class="bg-[#10b981] hover:bg-emerald-400 text-[#0b0f14] font-bold text-xs rounded-xl transition active:scale-95">Log (+5)</button>
+        </form>
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[#232d3b]">
+          <button onclick="exportDataJSON()" class="py-2 rounded-xl bg-[#0b0f14] border border-[#232d3b] text-xs font-semibold text-slate-200 hover:border-slate-500">Export JSON</button>
+          <button onclick="exportDataCSV()" class="py-2 rounded-xl bg-[#0b0f14] border border-[#232d3b] text-xs font-semibold text-slate-200 hover:border-slate-500">Export CSV</button>
+          <label class="col-span-2 py-2 rounded-xl bg-[#0b0f14] border border-[#232d3b] text-xs font-semibold text-indigo-300 hover:border-indigo-500/50 text-center cursor-pointer">
+            Import JSON Backup or Weight CSV
+            <input type="file" accept=".json,.csv" onchange="importDataFile(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Full-Year S.M.A.R.T. Goals Tracker -->
+      <div class="space-y-3">
+        <h2 class="text-sm font-bold text-white px-1">2027 S.M.A.R.T. Goals</h2>
+        <div id="smart-goals-cards" class="space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Fixed Bottom Navigation Bar (3 Clean Tabs) -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#0b0f14]/95 backdrop-blur-md border-t border-[#232d3b] safe-nav">
+    <div class="max-w-lg mx-auto grid grid-cols-3 h-16">
+      <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center justify-center gap-1 text-[#10b981] transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+        </svg>
+        <span class="text-[11px] font-bold">Home</span>
+      </button>
+      <button onclick="switchTab('workout')" data-tab="workout" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5h11m-11 11h11M4 10v4m16-4v4M8 7v10m8-10v10"/>
+        </svg>
+        <span class="text-[11px] font-bold">Workout</span>
+      </button>
+      <button onclick="switchTab('progress')" data-tab="progress" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        <span class="text-[11px] font-bold">Progress</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-16 inset-x-4 max-w-sm mx-auto z-50 hidden pointer-events-none">
+    <div class="rounded-2xl bg-[#131922] border border-[#10b981]/60 px-4 py-3 shadow-2xl flex items-center gap-2.5 animate-pop">
+      <span id="toast-icon" class="text-base">✨</span>
+      <span id="toast-msg" class="text-xs font-semibold text-white"></span>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#131922] border border-[#232d3b] rounded-2xl max-w-xs w-full p-5 shadow-2xl animate-pop">
+      <h3 id="modal-title" class="text-base font-bold text-white">Confirm</h3>
+      <p id="modal-body" class="text-xs text-slate-400 mt-1.5"></p>
+      <div class="flex gap-2 mt-4">
+        <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-[#0b0f14] border border-[#232d3b] text-slate-300 text-xs font-semibold">Cancel</button>
+        <button id="modal-confirm-btn" class="flex-1 py-2.5 rounded-xl bg-[#10b981] text-[#0b0f14] text-xs font-bold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 2027 PLAN & CONSTANTS ====================
+    const STORAGE_KEY = 'hm_strength_2027_v2';
+    const PLAN_START_DATE = new Date('2027-01-04T12:00:00'); // Monday of Week 1 (2027)
+    const RACE_DATE = new Date('2028-01-31T08:00:00');
+
+    const PHASE_META = {
+      Q1: { label: 'Q1: Bulletproof & Base', targetMiles: '6–10 mi/wk', rpeCap: false,
+            goals: [
+              { id: 'q1_1', text: 'Run 30 minutes continuous at conversational pace' },
+              { id: 'q1_2', text: 'Complete 5-min Foot/Shin/Calf Armor 2×/week' },
+              { id: 'q1_3', text: 'Zero knee soreness & zero foot numbness on 30-min run' }
+            ] },
+      Q2: { label: 'Q2: 5K to 10K Bridge', targetMiles: '12–15 mi/wk', rpeCap: false,
+            goals: [
+              { id: 'q2_1', text: 'Run a continuous 10K (6.2 miles) comfortably' },
+              { id: 'q2_2', text: 'Sustain 12–15 total miles/week' },
+              { id: 'q2_3', text: 'Upgrade to Bulgarian Split Squats & Single-Leg RDLs' }
+            ] },
+      Q3: { label: 'Q3: Aerobic Engine', targetMiles: '15–20 mi/wk', rpeCap: false,
+            goals: [
+              { id: 'q3_1', text: 'Maintain 15–20 miles/week through summer heat' },
+              { id: 'q3_2', text: 'Complete a comfortable 10-mile long run' },
+              { id: 'q3_3', text: 'Add Pogo Hops & 4×20s strides weekly' }
+            ] },
+      Q4: { label: 'Q4: Peak & Taper', targetMiles: 'Peak 12 mi → Taper', rpeCap: true,
+            goals: [
+              { id: 'q4_1', text: 'Peak 12-mile dress rehearsal (early Dec)' },
+              { id: 'q4_2', text: 'Cap strength at RPE 6–7 (zero soreness allowed)' },
+              { id: 'q4_3', text: 'Complete 2-week taper healthy for Jan 31, 2028' }
+            ] }
+    };
+
+    const ARMOR_DRILLS = [
+      { id: 'tib', name: 'Tibialis Raises (Wall)', target: '2–3 × 15–20 reps' },
+      { id: 'soleus', name: 'Bent-Knee Soleus Calf Raises', target: '2–3 × 12–15/leg' },
+      { id: 'towel', name: 'Towel Scrunches / Short-Foot', target: '2 × 30s/foot' }
+    ];
+
+    function getPhaseForWeek(wk) {
+      if (wk <= 13) return 'Q1';
+      if (wk <= 26) return 'Q2';
+      if (wk <= 39) return 'Q3';
+      return 'Q4';
+    }
+
+    function getWeekDateRange(wk) {
+      const start = new Date(PLAN_START_DATE.getTime() + (wk - 1) * 7 * 86400000);
+      return Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(start.getTime() + i * 86400000);
+        return d.toISOString().split('T')[0];
+      });
+    }
+
+    function getRunTargetForWeek(wk, dow) {
+      // dow: 1=Tue, 4=Fri
+      if (wk <= 3) return '4 min easy jog / 1 min walk × 6 (30 min)';
+      if (wk <= 6) return '7 min easy jog / 1 min walk × 4 (32 min)';
+      if (wk <= 9) return '12 min easy jog / 1 min walk × 3 (39 min)';
+      if (wk <= 13) return '25–30 min continuous easy run (conversational pace)';
+      if (wk <= 26) {
+        if (dow === 1) return '35–40 min steady easy run';
+        const longMins = Math.min(60, 35 + Math.floor((wk - 13) / 2) * 5);
+        return `${longMins} min progressive build (toward 10K / 6.2 mi)`;
+      }
+      if (wk <= 39) {
+        if (dow === 1) return '40–45 min easy + 4×20s smooth strides';
+        return '60 min steady aerobic run (5–6 mi) • 15–20 mi/wk target';
+      }
+      // Q4 Peak & Taper
+      if (dow === 1) return '30–40 min easy shakeout run';
+      const q4Seq = [7, 8, 6, 9, 10, 8, 11, 12, 12, 8, 6, 4, 3];
+      const mi = q4Seq[Math.min(q4Seq.length - 1, wk - 40)];
+      return `${mi}-mile long run (taper smoothly in final weeks)`;
+    }
+
+    function getDayPlan(dateISO, wk, dow) {
+      // dow: 0=Mon, 1=Tue, 2=Wed, 3=Thu, 4=Fri, 5=Sat, 6=Sun
+      const phase = getPhaseForWeek(wk);
+
+      if (dow === 0) {
+        // Strength A (Monday)
+        const lifts = phase === 'Q1' ? [
+          { name: 'Goblet Squat (35 lb KB)', target: '3 × 10–12 (3s lower)', maxReps: 12 },
+          { name: 'Pull-Ups / Ring Rows', target: '3 × 5–10 clean', maxReps: 10 },
+          { name: 'Single-Leg Glute Bridge', target: '3 × 10/leg (2s pause)', maxReps: 10 },
+          { name: 'Split Squat', target: '3 × 8/leg', maxReps: 8 },
+          { name: 'Dead Bug', target: '3 × 10/side', maxReps: 10 }
+        ] : phase === 'Q2' ? [
+          { name: 'Goblet Squat (35 lb KB)', target: '3 × 12 (tempo)', maxReps: 12 },
+          { name: 'Pull-Ups / Ring Rows', target: '3 × 6–10 clean', maxReps: 10 },
+          { name: 'Single-Leg Glute Bridge', target: '3 × 12/leg', maxReps: 12 },
+          { name: 'Bulgarian Split Squat (2×25 lb)', target: '3 × 8/leg', maxReps: 8 },
+          { name: 'Dead Bug', target: '3 × 12/side', maxReps: 12 }
+        ] : phase === 'Q3' ? [
+          { name: 'Pogo Hops (Warm-up Plyo)', target: '2 × 20s springy', maxReps: 20 },
+          { name: 'Bulgarian Split Squat (2×25 lb)', target: '2–3 × 8/leg', maxReps: 8 },
+          { name: 'Pull-Ups / Ring Rows', target: '2–3 × 8 clean', maxReps: 8 },
+          { name: 'Dead Bug', target: '2 × 10/side', maxReps: 10 }
+        ] : [
+          { name: 'Goblet Squat (Light Maint.)', target: '2 × 8 (RPE 6–7 cap)', maxReps: 8 },
+          { name: 'Pull-Ups (Easy)', target: '2 × 5–6 (RPE 6–7 cap)', maxReps: 6 },
+          { name: 'Dead Bug', target: '2 × 8/side', maxReps: 8 }
+        ];
+        return {
+          type: 'strength',
+          title: 'Strength A — Lower & Pull',
+          tokens: 20,
+          warmup: ['Cat-cow (10 reps)', '90/90 hip switches (8/side)', 'Glute bridges (12 reps)', 'Ankle circles (10/side)'],
+          lifts,
+          armor: ARMOR_DRILLS
+        };
+      }
+
+      if (dow === 3) {
+        // Strength B (Thursday)
+        const lifts = phase === 'Q1' ? [
+          { name: 'Romanian Deadlift (2×25 lb DB)', target: '3 × 12', maxReps: 12 },
+          { name: 'Ring Push-Ups', target: '3 × 8–12', maxReps: 12 },
+          { name: 'Single-Leg Calf Raises', target: '3 × 12–15/leg', maxReps: 15 },
+          { name: 'Single-Arm KB Row (35 lb)', target: '3 × 10/side', maxReps: 10 },
+          { name: 'Side Plank', target: '3 × 30–45s/side', maxReps: 45 }
+        ] : phase === 'Q2' ? [
+          { name: 'Single-Leg RDL (35 lb KB)', target: '3 × 8–10/leg', maxReps: 10 },
+          { name: 'Ring Dips (or assisted)', target: '3 × 5–8', maxReps: 8 },
+          { name: 'Single-Leg Calf Raises', target: '3 × 15/leg', maxReps: 15 },
+          { name: 'Single-Arm KB Row (35 lb)', target: '3 × 10–12/side', maxReps: 12 },
+          { name: 'KB Swings (35 lb)', target: '4 × 15 explosive', maxReps: 15 }
+        ] : phase === 'Q3' ? [
+          { name: 'Single-Leg RDL (35 lb KB)', target: '2–3 × 8/leg', maxReps: 8 },
+          { name: 'Ring Dips / Push-Ups', target: '2–3 × 8', maxReps: 8 },
+          { name: 'KB Swings (35 lb)', target: '3 × 15', maxReps: 15 },
+          { name: 'Side Plank', target: '2 × 40s/side', maxReps: 40 }
+        ] : [
+          { name: 'Single-Leg RDL (Light)', target: '2 × 8/leg (RPE 6–7 cap)', maxReps: 8 },
+          { name: 'Ring Push-Ups (Easy)', target: '2 × 8 (RPE 6–7 cap)', maxReps: 8 },
+          { name: 'Side Plank', target: '2 × 30s/side', maxReps: 30 }
+        ];
+        return {
+          type: 'strength',
+          title: 'Strength B — Posterior & Rings',
+          tokens: 20,
+          warmup: ['Hip flexor couch stretch (60s/side)', 'Banded pull-aparts (15 reps)', 'Scapular pull-ups (10 reps)'],
+          lifts,
+          armor: ARMOR_DRILLS
+        };
+      }
+
+      if (dow === 1 || dow === 4) {
+        return {
+          type: 'run',
+          title: dow === 1 ? 'Run 1 — Easy Aerobic' : 'Run 2 — Long / Build Run',
+          tokens: 25,
+          activation: ['Toe Yoga — 10 reps/foot (big toe vs. 4 toes)', 'Ankle Alphabet / Circles — 1 set/foot'],
+          target: getRunTargetForWeek(wk, dow),
+          cooldown: ['Easy 3–5 min walk', 'Calf & hip flexor stretch', 'Check feet for hot spots or lacing pressure']
+        };
+      }
+
+      // Rest / Optional Mobility (Wed, Sat, Sun)
+      return {
+        type: 'mobility',
+        title: 'Rest & Optional Mobility',
+        tokens: 10,
+        checklist: [
+          '90/90 Hip Switches (2 min)',
+          'Couch Stretch (90s/side)',
+          'Wall Ankle Dorsiflexion Rocks (12/side)',
+          'Light Walk / Hydration Focus'
+        ]
+      };
+    }
+
+    // ==================== STATE & DEFAULT SEED ====================
+    function createInitialState() {
+      return {
+        tokens: 85,
+        lifetimeTokens: 85,
+        currentWeek: 1,
+        selectedDate: '2027-01-04',
+        calYear: 2027,
+        calMonth: 0, // January 2027
+        heightInches: 64,
+        shoeName: 'Daily Trainers #1',
+        shoeMilesOffset: 0,
+        goalsChecked: {},
+        checkStates: {}, // { [dateISO]: { [itemId]: bool } }
+        dayLogs: {},     // { [dateISO]: { type, completed, timestamp, data } }
+        weightLogs: [
+          { id: 'w1', date: '2026-12-20', weight: 158.4 },
+          { id: 'w2', date: '2026-12-27', weight: 157.8 },
+          { id: 'w3', date: '2026-12-31', weight: 157.2 }
+        ],
+        rewards: [
+          { id: 'r1', name: 'Coffee Upgrade', cost: 75 },
+          { id: 'r2', name: 'Movie Night Out', cost: 150 },
+          { id: 'r3', name: 'New Running Gear', cost: 300 }
+        ],
+        redemptions: []
+      };
+    }
+
+    let state = loadState();
+    let calendarOpen = false;
+    let confirmCallback = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        return { ...createInitialState(), ...JSON.parse(raw) };
+      } catch (e) {
+        return createInitialState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // ==================== NAVIGATION & UI ====================
+    function switchTab(tab) {
+      ['home', 'workout', 'progress'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('text-[#10b981]', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (tab === 'home') renderHome();
+      if (tab === 'workout') renderWorkoutTab();
+      if (tab === 'progress') renderProgressTab();
+    }
+
+    function scrollToRewards() {
+      setTimeout(() => {
+        document.getElementById('rewards-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    }
+
+    let toastTimer;
+    function showToast(msg, icon = '✨') {
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      const el = document.getElementById('toast');
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function openConfirm(title, body, cb) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').textContent = body;
+      confirmCallback = cb;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+      document.getElementById('modal-confirm-btn').onclick = () => {
+        if (confirmCallback) confirmCallback();
+        closeConfirmModal();
+      };
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    // ==================== STATS CALCULATIONS ====================
+    function getMileageStats() {
+      const now = new Date();
+      let thisWeek = 0, lastWeek = 0, thisMonth = 0, total = 0;
+      Object.entries(state.dayLogs).forEach(([dateStr, log]) => {
+        if (log.type === 'run' && log.completed && log.data && log.data.distance) {
+          const d = parseFloat(log.data.distance) || 0;
+          total += d;
+          const dt = new Date(dateStr + 'T12:00:00');
+          const diffDays = (now - dt) / 86400000;
+          if (diffDays >= -7 && diffDays < 7) thisWeek += d;
+          else if (diffDays >= 7 && diffDays < 14) lastWeek += d;
+          if (dt.getMonth() === now.getMonth() && dt.getFullYear() === now.getFullYear()) thisMonth += d;
+        }
+      });
+      return { thisWeek, lastWeek, thisMonth, total, shoeMiles: Math.max(0, total - (state.shoeMilesOffset || 0)) };
+    }
+
+    function getStreakCount() {
+      const completed = Object.values(state.dayLogs).filter(l => l.completed).length;
+      return completed;
+    }
+
+    function calcBMI(wt, ht) {
+      if (!wt || !ht) return null;
+      return (wt / (ht * ht)) * 703;
+    }
+
+    function bmiCategory(bmi) {
+      if (bmi < 18.5) return 'Underweight';
+      if (bmi < 25) return 'Normal range';
+      if (bmi < 30) return 'Overweight';
+      return 'Obese range';
+    }
+
+    // ==================== RENDER: HOME ====================
+    function renderHome() {
+      const phase = getPhaseForWeek(state.currentWeek);
+      const phaseLabel = PHASE_META[phase].label;
+      document.getElementById('header-phase-label').textContent = phaseLabel;
+      document.getElementById('hero-phase-badge').textContent = phaseLabel;
+      document.getElementById('header-tokens').textContent = state.tokens;
+
+      // Countdown
+      const days = Math.max(0, Math.ceil((RACE_DATE - new Date()) / 86400000));
+      document.getElementById('countdown-days').textContent = days;
+
+      // Quick stats
+      document.getElementById('stat-tokens').textContent = state.tokens;
+      document.getElementById('stat-lifetime').textContent = state.lifetimeTokens;
+      const totalDone = getStreakCount();
+      document.getElementById('stat-streak').textContent = totalDone;
+      document.getElementById('stat-completed-total').textContent = `${totalDone} workouts logged`;
+
+      const miles = getMileageStats();
+      document.getElementById('stat-weekly-miles').textContent = `${miles.thisWeek.toFixed(1)} mi`;
+      document.getElementById('stat-prev-miles').textContent = `${miles.lastWeek.toFixed(1)} mi`;
+      const jump = miles.lastWeek > 0 && miles.thisWeek > miles.lastWeek * 1.1;
+      document.getElementById('stat-jump-badge').classList.toggle('hidden', !jump);
+      document.getElementById('home-jump-warning').classList.toggle('hidden', !jump);
+
+      if (state.weightLogs.length > 0) {
+        const sorted = [...state.weightLogs].sort((a, b) => new Date(b.date) - new Date(a.date));
+        const latest = sorted[0].weight;
+        const bmi = calcBMI(latest, state.heightInches);
+        document.getElementById('stat-weight').textContent = `${latest.toFixed(1)} lbs`;
+        document.getElementById('stat-bmi').textContent = bmi.toFixed(1);
+      }
+
+      renderWeightSVG('home-weight-chart');
+      renderRewards();
+    }
+
+    function renderWeightSVG(containerId) {
+      const container = document.getElementById(containerId);
+      const data = [...state.weightLogs].sort((a, b) => new Date(a.date) - new Date(b.date)).slice(-12);
+      if (data.length < 2) {
+        container.innerHTML = `<p class="text-xs text-slate-500">Log 2+ weigh-ins in Progress to see trend</p>`;
+        return;
+      }
+      const W = 340, H = 135, padX = 28, padY = 22;
+      const vals = data.map(d => d.weight);
+      const minV = Math.min(...vals) - 1;
+      const maxV = Math.max(...vals) + 1;
+      const stepX = (W - padX * 2) / (data.length - 1);
+
+      const pts = data.map((d, i) => ({
+        x: padX + i * stepX,
+        y: H - padY - ((d.weight - minV) / (maxV - minV || 1)) * (H - padY * 2),
+        ...d
+      }));
+      const lineD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      const areaD = `${lineD} L ${pts[pts.length - 1].x.toFixed(1)} ${H - padY} L ${pts[0].x.toFixed(1)} ${H - padY} Z`;
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-full">
+          <defs>
+            <linearGradient id="wtFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#10b981" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="${areaD}" fill="url(#wtFill)"/>
+          <path d="${lineD}" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          ${pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="4" fill="#10b981" stroke="#0b0f14" stroke-width="2"/>`).join('')}
+          <text x="${padX}" y="14" fill="#94a3b8" font-size="9">${maxV.toFixed(0)} lbs</text>
+          <text x="${padX}" y="${H - 6}" fill="#94a3b8" font-size="9">${minV.toFixed(0)} lbs</text>
+          <text x="${W - padX}" y="${H - 6}" fill="#94a3b8" font-size="9" text-anchor="end">${data[data.length - 1].date.slice(5)}</text>
+        </svg>
+      `;
+    }
+
+    function renderRewards() {
+      document.getElementById('rewards-balance').textContent = state.tokens;
+      const sorted = [...state.rewards].sort((a, b) => a.cost - b.cost);
+      const next = sorted.find(r => r.cost > state.tokens) || sorted[sorted.length - 1];
+      if (next) {
+        document.getElementById('next-reward-name').textContent = state.tokens >= next.cost ? `Ready: ${next.name}!` : `Next: ${next.name}`;
+        document.getElementById('next-reward-ratio').textContent = `${state.tokens} / ${next.cost}`;
+        document.getElementById('next-reward-bar').style.width = `${Math.min(100, (state.tokens / next.cost) * 100)}%`;
+      }
+
+      document.getElementById('rewards-list').innerHTML = state.rewards.map(r => {
+        const can = state.tokens >= r.cost;
+        return `
+          <div class="rounded-xl bg-[#0b0f14] border ${can ? 'border-[#f59e0b]/40' : 'border-[#232d3b]'} p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-white truncate">${r.name}</p>
+              <p class="text-[11px] font-bold text-[#f59e0b]">${r.cost} tokens</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="deleteReward('${r.id}')" class="p-1.5 text-slate-500 hover:text-[#ef4444] text-xs" title="Delete">✕</button>
+              <button onclick="redeemReward('${r.id}')" ${can ? '' : 'disabled'}
+                class="px-3 py-1.5 rounded-lg text-xs font-bold transition active:scale-95 ${can ? 'bg-[#f59e0b] hover:bg-amber-400 text-[#0b0f14]' : 'bg-[#232d3b] text-slate-500 cursor-not-allowed'}">
+                Redeem
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const hist = document.getElementById('redemption-history');
+      if (state.redemptions.length === 0) {
+        hist.innerHTML = `<p class="text-[11px] text-slate-500">No rewards redeemed yet.</p>`;
+      } else {
+        hist.innerHTML = state.redemptions.slice(0, 6).map(red => `
+          <div class="flex justify-between items-center text-[11px] bg-[#0b0f14] border border-[#232d3b] rounded-lg px-2.5 py-1.5">
+            <span class="text-slate-200 font-medium truncate">${red.name}</span>
+            <span class="text-[#f59e0b] font-bold shrink-0 ml-2">-${red.cost}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function addCustomReward(e) {
+      e.preventDefault();
+      const name = document.getElementById('reward-name-input').value.trim();
+      const cost = parseInt(document.getElementById('reward-cost-input').value, 10);
+      if (!name || !cost) return;
+      state.rewards.push({ id: 'r_' + Date.now(), name, cost });
+      saveState();
+      e.target.reset();
+      renderRewards();
+      showToast('Custom reward added!', '🎁');
+    }
+
+    function deleteReward(id) {
+      state.rewards = state.rewards.filter(r => r.id !== id);
+      saveState();
+      renderRewards();
+    }
+
+    function redeemReward(id) {
+      const r = state.rewards.find(x => x.id === id);
+      if (!r || state.tokens < r.cost) return;
+      openConfirm(`Redeem "${r.name}"?`, `Spend ${r.cost} tokens to unlock this reward.`, () => {
+        state.tokens -= r.cost;
+        state.redemptions.unshift({ name: r.name, cost: r.cost, date: new Date().toLocaleDateString() });
+        saveState();
+        renderHome();
+        showToast(`Unlocked: ${r.name}!`, '🎉');
+      });
+    }
+
+    // ==================== RENDER: WORKOUT TAB ====================
+    function changeWeek(delta) {
+      state.currentWeek = Math.max(1, Math.min(52, state.currentWeek + delta));
+      const weekDates = getWeekDateRange(state.currentWeek);
+      state.selectedDate = weekDates[0];
+      saveState();
+      renderWorkoutTab();
+    }
+
+    function selectDate(dateISO) {
+      state.selectedDate = dateISO;
+      // Sync week number if selected from calendar
+      const dt = new Date(dateISO + 'T12:00:00');
+      const diffWeeks = Math.floor((dt - PLAN_START_DATE) / (7 * 86400000)) + 1;
+      if (diffWeeks >= 1 && diffWeeks <= 52) state.currentWeek = diffWeeks;
+      saveState();
+      renderWorkoutTab();
+    }
+
+    function toggleCalendar() {
+      calendarOpen = !calendarOpen;
+      document.getElementById('monthly-calendar-wrap').classList.toggle('hidden', !calendarOpen);
+      document.getElementById('calendar-toggle-text').textContent = calendarOpen ? 'Hide Monthly Calendar' : 'Show Monthly Calendar';
+      if (calendarOpen) renderMonthlyCalendar();
+    }
+
+    function changeCalendarMonth(delta) {
+      state.calMonth += delta;
+      if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+      if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+      renderMonthlyCalendar();
+    }
+
+    function renderMonthlyCalendar() {
+      const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      document.getElementById('calendar-month-title').textContent = `${monthNames[state.calMonth]} ${state.calYear}`;
+      const firstDay = new Date(state.calYear, state.calMonth, 1);
+      const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+      const startDow = (firstDay.getDay() + 6) % 7; // Mon=0
+
+      let html = '';
+      for (let i = 0; i < startDow; i++) html += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${state.calYear}-${String(state.calMonth + 1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const log = state.dayLogs[iso];
+        const selected = iso === state.selectedDate;
+        const dotColor = log && log.completed
+          ? (log.type === 'strength' ? 'bg-[#6366f1]' : log.type === 'run' ? 'bg-[#10b981]' : 'bg-teal-400')
+          : 'bg-transparent';
+        html += `
+          <button onclick="selectDate('${iso}')" class="aspect-square rounded-xl flex flex-col items-center justify-center text-xs font-semibold transition ${selected ? 'bg-[#10b981] text-[#0b0f14] font-extrabold' : 'bg-[#0b0f14] text-slate-300 border border-[#232d3b]'}">
+            <span>${d}</span>
+            <span class="h-1.5 w-1.5 rounded-full mt-0.5 ${selected ? 'bg-[#0b0f14]' : dotColor}"></span>
+          </button>
+        `;
+      }
+      document.getElementById('monthly-calendar-grid').innerHTML = html;
+    }
+
+    function renderWorkoutTab() {
+      const phase = getPhaseForWeek(state.currentWeek);
+      document.getElementById('wk-number').textContent = state.currentWeek;
+      document.getElementById('wk-phase-label').textContent = PHASE_META[phase].label;
+
+      const weekDates = getWeekDateRange(state.currentWeek);
+      const dayLabels = ['M','T','W','T','F','S','S'];
+      document.getElementById('weekly-strip').innerHTML = weekDates.map((iso, i) => {
+        const selected = iso === state.selectedDate;
+        const log = state.dayLogs[iso];
+        const isDone = log && log.completed;
+        const dayNum = iso.slice(8);
+        const dot = (i === 0 || i === 3) ? 'bg-[#6366f1]' : (i === 1 || i === 4) ? 'bg-[#10b981]' : 'bg-teal-400/70';
+        return `
+          <button onclick="selectDate('${iso}')" class="py-2 rounded-xl flex flex-col items-center justify-center gap-1 transition active:scale-95 border ${selected ? 'bg-[#131922] border-[#10b981] shadow-[0_0_0_1px_#10b981]' : 'bg-[#0b0f14] border-[#232d3b]'}">
+            <span class="text-[10px] font-bold ${selected ? 'text-[#10b981]' : 'text-slate-400'}">${dayLabels[i]}</span>
+            <span class="text-xs font-extrabold text-white">${dayNum}</span>
+            <span class="h-1.5 w-1.5 rounded-full ${isDone ? dot : 'bg-[#232d3b]'}"></span>
+          </button>
+        `;
+      }).join('');
+
+      if (calendarOpen) renderMonthlyCalendar();
+
+      // Determine selected day's plan
+      const dt = new Date(state.selectedDate + 'T12:00:00');
+      const dow = (dt.getDay() + 6) % 7; // Mon=0..Sun=6
+      const plan = getDayPlan(state.selectedDate, state.currentWeek, dow);
+      const existing = state.dayLogs[state.selectedDate];
+      const checks = state.checkStates[state.selectedDate] || {};
+
+      document.getElementById('selected-date-label').textContent = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      document.getElementById('selected-day-title').textContent = plan.title;
+      document.getElementById('workout-view-token-tag').textContent = `+${plan.tokens} pts`;
+
+      const badge = document.getElementById('selected-day-badge');
+      badge.textContent = plan.type === 'strength' ? 'Strength' : plan.type === 'run' ? 'Run Day' : 'Mobility';
+      badge.className = plan.type === 'strength'
+        ? 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#6366f1]/15 text-indigo-300 border border-[#6366f1]/30'
+        : plan.type === 'run'
+          ? 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/30'
+          : 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/30';
+
+      document.getElementById('day-completed-pill').classList.toggle('hidden', !(existing && existing.completed));
+
+      // ---- SECTION 1: WORKOUT VIEW ----
+      const viewEl = document.getElementById('workout-view-content');
+      if (plan.type === 'strength') {
+        viewEl.innerHTML = `
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-300 mb-1.5">Warm-Up (8 min)</p>
+            <div class="space-y-1.5">${plan.warmup.map((w, i) => renderCheckItem(`wu_${i}`, w, '', checks)).join('')}</div>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-white mb-1.5">Main Lifts</p>
+            <div class="space-y-1.5">${plan.lifts.map((l, i) => renderCheckItem(`lift_${i}`, l.name, l.target, checks)).join('')}</div>
+          </div>
+          <div class="pt-1">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-[#10b981] mb-1.5">5-Min Foot, Shin & Calf Armor</p>
+            <div class="space-y-1.5">${plan.armor.map(a => renderCheckItem(`arm_${a.id}`, a.name, a.target, checks)).join('')}</div>
+          </div>
+        `;
+      } else if (plan.type === 'run') {
+        viewEl.innerHTML = `
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-[#10b981] mb-1.5">Pre-Run Activation (3 min)</p>
+            <div class="space-y-1.5">${plan.activation.map((a, i) => renderCheckItem(`act_${i}`, a, '', checks)).join('')}</div>
+          </div>
+          <div class="rounded-xl bg-[#0b0f14] border border-[#10b981]/40 p-3.5">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-[#10b981]">Today's Run Target</p>
+            <p class="text-sm font-extrabold text-white mt-1">${plan.target}</p>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1.5">Post-Run Cooldown</p>
+            <div class="space-y-1.5">${plan.cooldown.map((c, i) => renderCheckItem(`cd_${i}`, c, '', checks)).join('')}</div>
+          </div>
+        `;
+      } else {
+        viewEl.innerHTML = `
+          <p class="text-[11px] font-bold uppercase tracking-wider text-teal-300 mb-1.5">Optional 10-Min Mobility</p>
+          <div class="space-y-1.5">${plan.checklist.map((c, i) => renderCheckItem(`mob_${i}`, c, '', checks)).join('')}</div>
+        `;
+      }
+
+      // ---- SECTION 2: LOG THIS DAY ----
+      const formEl = document.getElementById('log-day-form-content');
+      const saved = (existing && existing.data) ? existing.data : {};
+
+      if (plan.type === 'strength') {
+        const capBanner = PHASE_META[phase].rpeCap
+          ? `<div class="rounded-xl bg-[#f59e0b]/15 border border-[#f59e0b]/40 p-2.5 text-[11px] text-amber-200 font-semibold">Q4 Taper Reminder: Cap all sets at RPE 6–7. Zero soreness allowed!</div>`
+          : '';
+        formEl.innerHTML = capBanner + plan.lifts.map((l, i) => {
+          const ex = (saved.lifts && saved.lifts[i]) ? saved.lifts[i] : { weight: '', sets: '3', reps: '', rpe: '7' };
+          const rpeNum = parseInt(ex.rpe, 10) || 7;
+          const repNum = parseInt(ex.reps, 10) || 0;
+          const lvlUp = !PHASE_META[phase].rpeCap && repNum >= l.maxReps && rpeNum <= 7;
+          return `
+            <div class="rounded-xl bg-[#0b0f14] border border-[#232d3b] p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-xs font-bold text-white">${l.name}</p>
+                <span id="lvl-badge-${i}" class="${lvlUp ? '' : 'hidden'} text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#10b981]/20 text-[#10b981] border border-[#10b981]/40">Ready to Level Up</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5">
+                <input id="ex-wt-${i}" type="text" placeholder="Load" value="${ex.weight}" class="bg-[#131922] border border-[#232d3b] rounded-lg px-2 py-2 text-xs text-white focus:outline-none focus:border-[#6366f1]" />
+                <input id="ex-sets-${i}" type="number" placeholder="Sets" value="${ex.sets}" class="bg-[#131922] border border-[#232d3b] rounded-lg px-2 py-2 text-xs text-white text-center focus:outline-none focus:border-[#6366f1]" />
+                <input id="ex-reps-${i}" type="number" placeholder="Reps" value="${ex.reps}" oninput="checkLevelUp(${i}, ${l.maxReps}, ${PHASE_META[phase].rpeCap})" class="bg-[#131922] border border-[#232d3b] rounded-lg px-2 py-2 text-xs text-white text-center focus:outline-none focus:border-[#6366f1]" />
+                <input id="ex-rpe-${i}" type="number" min="1" max="10" placeholder="RPE" value="${ex.rpe}" oninput="checkLevelUp(${i}, ${l.maxReps}, ${PHASE_META[phase].rpeCap})" class="bg-[#131922] border border-[#232d3b] rounded-lg px-2 py-2 text-xs text-white text-center focus:outline-none focus:border-[#6366f1]" />
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else if (plan.type === 'run') {
+        formEl.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-semibold text-slate-400">Distance (mi)</label>
+              <input id="run-dist" type="number" step="0.01" placeholder="2.5" value="${saved.distance || ''}" oninput="calcRunPaceLive()" class="mt-1 w-full bg-[#0b0f14] border border-[#232d3b] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#10b981]" />
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-slate-400">Time (min)</label>
+              <input id="run-time" type="number" step="0.1" placeholder="30" value="${saved.time || ''}" oninput="calcRunPaceLive()" class="mt-1 w-full bg-[#0b0f14] border border-[#232d3b] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#10b981]" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-[#0b0f14] border border-[#232d3b] rounded-xl px-3 py-2.5">
+              <p class="text-[10px] text-slate-400 uppercase font-semibold">Avg Pace</p>
+              <p id="run-pace-out" class="text-sm font-extrabold text-[#10b981]">${saved.pace || '--:-- /mi'}</p>
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-slate-400">Avg HR (bpm)</label>
+              <input id="run-hr" type="number" placeholder="148" value="${saved.hr || ''}" class="mt-1 w-full bg-[#0b0f14] border border-[#232d3b] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-[#10b981]" />
+            </div>
+          </div>
+          <div class="pt-2 border-t border-[#232d3b] space-y-3">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Injury & Form Radar</p>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">Knee Soreness (1–5)</span>
+                <span id="radar-knee-val" class="font-bold text-[#10b981]">${saved.knee || 1}</span>
+              </div>
+              <input id="run-knee" type="range" min="1" max="5" value="${saved.knee || 1}" oninput="document.getElementById('radar-knee-val').textContent=this.value" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">Hip Tightness (1–5)</span>
+                <span id="radar-hip-val" class="font-bold text-[#10b981]">${saved.hip || 2}</span>
+              </div>
+              <input id="run-hip" type="range" min="1" max="5" value="${saved.hip || 2}" oninput="document.getElementById('radar-hip-val').textContent=this.value" class="w-full" />
+            </div>
+            <div class="flex items-center justify-between bg-[#0b0f14] border border-[#232d3b] rounded-xl px-3 py-2.5">
+              <span class="text-xs font-semibold text-white">Foot Numbness?</span>
+              <label class="inline-flex items-center cursor-pointer relative">
+                <input id="run-numb" type="checkbox" ${saved.numbness ? 'checked' : ''} class="sr-only peer" />
+                <div class="w-11 h-6 bg-[#232d3b] rounded-full peer peer-checked:bg-[#ef4444] after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+              </label>
+            </div>
+            <input id="run-note" type="text" placeholder="Shoe lace tightness / notes..." value="${saved.notes || ''}" class="w-full bg-[#0b0f14] border border-[#232d3b] rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-[#10b981]" />
+          </div>
+        `;
+      } else {
+        formEl.innerHTML = `
+          <textarea id="mob-note" rows="2" placeholder="Optional mobility / recovery notes..." class="w-full bg-[#0b0f14] border border-[#232d3b] rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-[#10b981]">${saved.notes || ''}</textarea>
+        `;
+      }
+
+      const btn = document.getElementById('complete-day-btn');
+      btn.textContent = (existing && existing.completed) ? 'Update Saved Log' : `Complete & Claim +${plan.tokens} Tokens`;
+      btn.className = plan.type === 'strength'
+        ? 'w-full py-3.5 rounded-2xl bg-[#6366f1] hover:bg-indigo-400 text-white font-extrabold text-sm shadow-lg transition active:scale-[0.98]'
+        : 'w-full py-3.5 rounded-2xl bg-[#10b981] hover:bg-emerald-400 text-[#0b0f14] font-extrabold text-sm shadow-lg transition active:scale-[0.98]';
+    }
+
+    function renderCheckItem(id, title, sub, checks) {
+      const checked = !!checks[id];
+      return `
+        <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#0b0f14] border border-[#232d3b] cursor-pointer active:scale-[0.99] transition">
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck('${id}')" class="mt-0.5 h-5 w-5 accent-[#10b981] rounded shrink-0" />
+          <div class="min-w-0">
+            <p class="text-xs font-semibold ${checked ? 'line-through text-slate-500' : 'text-white'}">${title}</p>
+            ${sub ? `<p class="text-[11px] text-slate-400">${sub}</p>` : ''}
+          </div>
+        </label>
+      `;
+    }
+
+    function toggleCheck(itemId) {
+      if (!state.checkStates[state.selectedDate]) state.checkStates[state.selectedDate] = {};
+      state.checkStates[state.selectedDate][itemId] = !state.checkStates[state.selectedDate][itemId];
+      saveState();
+      renderWorkoutTab();
+    }
+
+    function checkLevelUp(idx, maxReps, isCap) {
+      const repVal = parseInt(document.getElementById(`ex-reps-${idx}`).value, 10) || 0;
+      const rpeVal = parseInt(document.getElementById(`ex-rpe-${idx}`).value, 10) || 10;
+      const badge = document.getElementById(`lvl-badge-${idx}`);
+      if (badge) badge.classList.toggle('hidden', isCap || !(repVal >= maxReps && rpeVal <= 7));
+    }
+
+    function calcRunPaceLive() {
+      const d = parseFloat(document.getElementById('run-dist').value);
+      const t = parseFloat(document.getElementById('run-time').value);
+      const el = document.getElementById('run-pace-out');
+      if (!d || !t || d <= 0) { el.textContent = '--:-- /mi'; return; }
+      const p = t / d;
+      const m = Math.floor(p);
+      const s = Math.round((p - m) * 60);
+      el.textContent = `${m}:${String(s).padStart(2,'0')} /mi`;
+    }
+
+    function completeCurrentDay() {
+      const dt = new Date(state.selectedDate + 'T12:00:00');
+      const dow = (dt.getDay() + 6) % 7;
+      const plan = getDayPlan(state.selectedDate, state.currentWeek, dow);
+      const alreadyDone = state.dayLogs[state.selectedDate] && state.dayLogs[state.selectedDate].completed;
+
+      let data = {};
+      if (plan.type === 'strength') {
+        data.lifts = plan.lifts.map((_, i) => ({
+          weight: document.getElementById(`ex-wt-${i}`).value.trim(),
+          sets: document.getElementById(`ex-sets-${i}`).value,
+          reps: document.getElementById(`ex-reps-${i}`).value,
+          rpe: document.getElementById(`ex-rpe-${i}`).value
+        }));
+      } else if (plan.type === 'run') {
+        const dist = parseFloat(document.getElementById('run-dist').value) || 0;
+        const time = parseFloat(document.getElementById('run-time').value) || 0;
+        data = {
+          distance: dist,
+          time,
+          pace: document.getElementById('run-pace-out').textContent,
+          hr: document.getElementById('run-hr').value,
+          knee: parseInt(document.getElementById('run-knee').value, 10),
+          hip: parseInt(document.getElementById('run-hip').value, 10),
+          numbness: document.getElementById('run-numb').checked,
+          notes: document.getElementById('run-note').value.trim()
+        };
+      } else {
+        data.notes = document.getElementById('mob-note').value.trim();
+      }
+
+      state.dayLogs[state.selectedDate] = { type: plan.type, completed: true, timestamp: Date.now(), data };
+      if (!alreadyDone) {
+        state.tokens += plan.tokens;
+        state.lifetimeTokens += plan.tokens;
+        showToast(`+${plan.tokens} tokens earned! Day logged.`, '🎉');
+      } else {
+        showToast('Log updated!', '✅');
+      }
+      saveState();
+      renderWorkoutTab();
+      renderHome();
+    }
+
+    // ==================== RENDER: PROGRESS TAB ====================
+    function renderProgressTab() {
+      const miles = getMileageStats();
+      const phase = getPhaseForWeek(state.currentWeek);
+      document.getElementById('prog-weekly-miles').textContent = miles.thisWeek.toFixed(1);
+      document.getElementById('prog-monthly-miles').textContent = miles.thisMonth.toFixed(1);
+      document.getElementById('prog-phase-target').textContent = PHASE_META[phase].targetMiles;
+
+      // Shoe Tracker
+      document.getElementById('shoe-name-input').value = state.shoeName || '';
+      const sm = miles.shoeMiles;
+      document.getElementById('shoe-miles-label').textContent = `${sm.toFixed(1)} / 350 mi`;
+      const pct = Math.min(100, (sm / 350) * 100);
+      const bar = document.getElementById('shoe-progress-bar');
+      const status = document.getElementById('shoe-status-label');
+      bar.style.width = `${pct}%`;
+      if (sm >= 350) { bar.className = 'h-full bg-[#ef4444] rounded-full'; status.textContent = 'Swap Shoes Now!'; status.className = 'text-[#ef4444] font-semibold'; }
+      else if (sm >= 280) { bar.className = 'h-full bg-[#f59e0b] rounded-full'; status.textContent = 'Plan Replacement'; status.className = 'text-[#f59e0b] font-semibold'; }
+      else { bar.className = 'h-full bg-[#10b981] rounded-full'; status.textContent = 'Healthy Cushion'; status.className = 'text-[#10b981] font-semibold'; }
+
+      // Weight / BMI
+      document.getElementById('prog-height').value = state.heightInches;
+      if (state.weightLogs.length > 0) {
+        const sorted = [...state.weightLogs].sort((a, b) => new Date(b.date) - new Date(a.date));
+        const latest = sorted[0].weight;
+        const bmi = calcBMI(latest, state.heightInches);
+        document.getElementById('prog-weight').textContent = `${latest.toFixed(1)} lbs`;
+        document.getElementById('prog-bmi').textContent = bmi.toFixed(1);
+        document.getElementById('prog-bmi-cat').textContent = bmiCategory(bmi);
+      }
+
+      // S.M.A.R.T. Goals
+      document.getElementById('smart-goals-cards').innerHTML = Object.entries(PHASE_META).map(([key, p]) => `
+        <div class="rounded-2xl bg-[#131922] border border-[#232d3b] p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-white">${p.label}</h3>
+            <span class="text-[10px] font-semibold text-indigo-300">${p.targetMiles}</span>
+          </div>
+          ${p.goals.map(g => {
+            const done = !!state.goalsChecked[g.id];
+            return `
+              <label class="flex items-start gap-2.5 p-2 rounded-xl bg-[#0b0f14] border border-[#232d3b] cursor-pointer">
+                <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleGoal('${g.id}')" class="mt-0.5 h-4 w-4 accent-[#10b981] rounded shrink-0" />
+                <span class="text-xs ${done ? 'line-through text-slate-500' : 'text-slate-200'}">${g.text}</span>
+              </label>
+            `;
+          }).join('')}
+        </div>
+      `).join('');
+    }
+
+    function toggleGoal(id) {
+      state.goalsChecked[id] = !state.goalsChecked[id];
+      saveState();
+      renderProgressTab();
+    }
+
+    function updateShoeName(val) { state.shoeName = val.trim() || 'Daily Trainers'; saveState(); }
+    function promptResetShoes() {
+      openConfirm('Reset Shoe Mileage?', 'Starts a fresh pair at 0.0 miles while keeping all run history.', () => {
+        state.shoeMilesOffset = getMileageStats().total;
+        saveState();
+        renderProgressTab();
+        showToast('Shoe mileage reset to 0.0 mi!', '👟');
+      });
+    }
+
+    function updateHeight(val) {
+      const h = parseFloat(val);
+      if (h >= 48 && h <= 84) { state.heightInches = h; saveState(); renderProgressTab(); renderHome(); }
+    }
+
+    function logWeight(e) {
+      e.preventDefault();
+      const date = document.getElementById('wt-date').value;
+      const weight = parseFloat(document.getElementById('wt-lbs').value);
+      if (!date || !weight) return;
+      state.weightLogs.push({ id: 'w_' + Date.now(), date, weight });
+      state.tokens += 5;
+      state.lifetimeTokens += 5;
+      saveState();
+      document.getElementById('wt-lbs').value = '';
+      renderProgressTab();
+      renderHome();
+      showToast('+5 tokens — Weight logged!', '⚖️');
+    }
+
+    // Export / Import
+    function exportDataJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      downloadBlob(blob, 'half-marathon-2027-backup.json');
+    }
+    function exportDataCSV() {
+      const rows = ['Type,Date,Value1,Value2,Notes'];
+      state.weightLogs.forEach(w => rows.push(`Weight,${w.date},${w.weight},lbs,`));
+      Object.entries(state.dayLogs).forEach(([d, l]) => {
+        if (l.type === 'run') rows.push(`Run,${d},${l.data.distance||0} mi,${l.data.time||0} min,"${(l.data.notes||'').replace(/"/g,'')}"`);
+      });
+      downloadBlob(new Blob([rows.join('\n')], { type: 'text/csv' }), 'half-marathon-2027-export.csv');
+    }
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${filename}`, '📁');
+    }
+    function importDataFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          if (file.name.endsWith('.json')) {
+            state = { ...createInitialState(), ...JSON.parse(ev.target.result) };
+            saveState(); renderHome(); renderProgressTab(); showToast('JSON backup restored!', '✅');
+          } else {
+            const lines = ev.target.result.split(/\r?\n/).slice(1);
+            let count = 0;
+            lines.forEach(ln => {
+              const p = ln.split(',');
+              if (p.length >= 2) {
+                const wt = parseFloat(p[1]);
+                if (!isNaN(wt) && wt > 40) { state.weightLogs.push({ id: 'imp_' + Date.now() + count, date: p[0].trim(), weight: wt }); count++; }
+              }
+            });
+            saveState(); renderHome(); renderProgressTab(); showToast(`Imported ${count} weights!`, '✅');
+          }
+        } catch (err) { showToast('Invalid file format.', '⚠️'); }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    // ==================== INIT ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('wt-date').value = new Date().toISOString().split('T')[0];
+      renderHome();
+      renderWorkoutTab();
+      renderProgressTab();
+    });
+  </script>
+</body>
+</html>
